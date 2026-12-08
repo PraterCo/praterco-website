@@ -16,6 +16,12 @@ test('interactive controls have labels and live status regions', () => {
   assert.match(html, /class="skip-link"/);
 });
 
+test('conversation controls have named groups and sign-out has a visible text label', () => {
+  assert.match(html, /class="client-controls" role="group" aria-label="Conversation controls"/);
+  assert.match(html, /id="quickReplies"[^>]*role="group" aria-label="Optional quick replies"/);
+  assert.match(html, /<button[^>]+id="logoutButton"[^>]*>Sign out<\/button>/);
+});
+
 test('dynamic states expose focus targets, busy state, and visible recovery actions', () => {
   for (const id of ['recoveryTitle', 'resumeTitle', 'understandingTitle', 'handoffHeading']) {
     assert.match(html, new RegExp(`id="${id}"[^>]*tabindex="-1"`));

@@ -30,6 +30,14 @@ Run `npm test` and `npm run check` from `prototype/russ-v1`. On the WO-002 Behav
 
 ## Human review checklist
 
+### PR #18 Quality follow-up, 2026-12-08
+
+- Node 24 syntax checks and all 76 automated tests passed using synthetic accounts.
+- Headless Chromium verified the four Quality conversation scenarios, contact-only submission after a previously selected sharing checkbox was cleared, focus on the handoff heading and confirmation, and the live-region text for the uncertainty response.
+- The participant conversation rendered without horizontal overflow at 320, 390, 768, and 1280 CSS pixels. A separate CSS content-scaling check passed at 200% on desktop. Chromium emulated mobile touch and reduced-motion preferences.
+- Axe reported zero violations or items requiring manual review in the five scanned states: sign-in, participant start, active conversation, contact-only handoff, and contact confirmation. The follow-up gives labeled conversation controls a group role and uses visible text for Sign out.
+- Independent Quality sign-off remains pending. Use an actual phone and screen reader for announcements, touch and the soft keyboard, and complete the remaining human review checklist. The automated scan covers the listed states only.
+
 Record reviewer, date, commit, scenario version, outcome, defects, and rerun evidence for each item.
 
 - Keyboard-only: sign-in, start, free text, quick reply, confirm, correct, all continuation choices, decline sharing via call/text, delete, logout, Russell handoff review.
