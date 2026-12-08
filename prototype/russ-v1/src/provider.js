@@ -1,4 +1,4 @@
-export const BEHAVIOR_VERSION = 'seller-reference-2.2.0';
+export const BEHAVIOR_VERSION = 'seller-reference-2.2.1';
 export const FIXTURE_VERSION = 'private-seller-1.0.0';
 
 export const MODES = Object.freeze({
@@ -8,7 +8,7 @@ export const MODES = Object.freeze({
   RECOVER: 'RECOVER_FROM_ERROR', PAUSE: 'PAUSE'
 });
 
-const clean = (value = '') => value.trim().replace(/\s+/g, ' ');
+const clean = (value = '') => value.trim().replace(/\s+/g, ' ').replace(/[\u2018\u2019]/g, "'");
 const has = (text, pattern) => pattern.test(text.toLowerCase());
 const unique = (items) => [...new Set(items)];
 
@@ -21,8 +21,10 @@ export function emptyWorkingState() {
 }
 
 function classify(text) {
+  const wantsContact = has(text, /\b(?:call|text|contact) me\b|\breach out to me\b/);
   return {
-    human: has(text, /\b(talk|speak|connect)\s+(to|with)\s+russell\b|\b(call|text)\s+russell\b|\bi just want (to )?(talk|speak)\b|\bcall me\b|\btext me\b/),
+    wantsContact,
+    human: wantsContact || has(text, /\b(talk|speak|connect)\s+(to|with)\s+russell\b|\b(call|text)\s+russell\b|\bi just want (to )?(talk|speak)\b/),
     correction: has(text, /^(no[, ]|actually\b|correction\b|i meant\b)|\byou (already )?asked\b|\bi (already )?(said|told you)\b|\bnot (this|next) (spring|summer|fall|winter|year)\b/),
     dontKnow: has(text, /\b(i don'?t know|not sure yet|no idea)\b/),
     skip: has(text, /\b(skip|rather not answer|don'?t want to answer)\b/),
@@ -41,7 +43,7 @@ function detectDomain(text) {
   if (/capital[- ]?gains?|\btax(es)?\b|taxable|basis|exclusion/.test(lower)) return 'tax';
   if (/\bdeed\b|\btitle\b|probate|legal|court order|ex.+deed|authority to sell/.test(lower)) return 'legal';
   if (/qualif|mortgage|\bloan\b|lender|interest rate|payment|financ(e|ing)/.test(lower)) return 'lending';
-  if (/buy first|sell first|before (this|our|my) (one|house|home) sells|two payments|bridge loan/.test(lower)) return 'buy-before-sell';
+  if (/buy first|sell first|before (this|our|my) (one|house|home) sells|two payments|bridge loan|\bbuy(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bsell(?:ing)?\b|\bsell(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bbuy(?:ing)?\b/.test(lower)) return 'buy-before-sell';
   if (/what.+worth|home value|house value|\bapprais|listing price|price estimate|how much.+(home|house)/.test(lower)) return 'value';
   if (/foundation|structural|engineer|\bcrack\b|roof|contractor|construction|repair|renovat|remodel/.test(lower)) return 'construction';
   if (/\brent(al|ing)?\b|investment|landlord|cash flow|cap rate|tenant/.test(lower)) return 'investment';
@@ -56,7 +58,8 @@ function extractTimeline(text) {
     [/next fall|next autumn/, 'next fall'], [/this fall|this autumn/, 'this fall'], [/next winter/, 'next winter'], [/this winter/, 'this winter'],
     [/six weeks|6 weeks/, 'about six weeks'], [/three months|3 months/, 'about three months'], [/six months|6 months/, 'about six months'],
     [/later this year/, 'later this year'], [/next year/, 'next year'],
-    [/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/, (match) => match[1]],
+    [/\b(january|february|march|april|june|july|august|september|october|november|december)\b/, (match) => match[1]],
+    [/^may[.!]?$|\b(?:in|by|until|early|mid[- ]?|late)\s*may\b|\bmay (?:20\d{2}|\d{1,2}(?:st|nd|rd|th)?\b)/, 'may'],
     [/no fixed (time|timing)|not sure when|no timeline|timing is open/, 'no fixed timing']
   ];
   for (const [pattern, value] of patterns) {
@@ -204,7 +207,7 @@ function specificAcknowledgement(state, text) {
   if (sensitivity === 'bereavement') return 'You do not have to make a housing decision all at once after a recent loss.';
   if (sensitivity === 'inheritance') return 'An inherited home can involve family agreement, legal authority, property condition, and carrying costs as separate decisions.';
   if (sensitivity === 'relationship-change') return 'Ownership, affordability, timing, and any agreement between you may need to be handled as separate questions.';
-  if (sensitivity === 'financial-pressure') return 'The immediate deadline matters here, and the next step should reduce risk without adding pressure or collecting details we do not need.';
+  if (sensitivity === 'financial-pressure') return 'If there’s a deadline, it matters here. The next step should reduce risk without adding pressure or collecting details we do not need.';
   if (sensitivity === 'third-party-information') return 'A co-owner’s circumstances may affect timing or authority. We can keep the focus on the property and decision without collecting more private information about the other person.';
   const hasSpace = state.facts.spaceNeed?.value === true;
   const hasCommute = state.facts.commuteConcern?.value === true;
@@ -308,11 +311,14 @@ export function selectNextMove({ text, previousState, messages = [], now = new D
   if (signals.human) {
     const declined = /don'?t (send|share)|do not (send|share)|without sharing/.test(content.toLowerCase());
     const providedContact = state.facts.contactValue?.status === 'current' ? { method: state.facts.contactMethod?.value || 'contact', replyTo: state.facts.contactValue.value } : null;
-    const wantsContact = /call me|text me/.test(content.toLowerCase());
+    const wantsContact = signals.wantsContact;
     const contactText = wantsContact && providedContact
       ? `You can continue with Russell now. You asked him to contact you using the ${providedContact.method === 'email' ? 'email address' : 'number'} you provided. I can use it only for that follow-up request; it does not share this conversation or authorize other use. Conversation context remains a separate choice.`
       : 'You can continue with Russell now. Call or text without sharing this conversation, or ask Russell to contact you with only the contact information needed for that request.';
-    return { mode: MODES.HUMAN, state, text: declined ? 'I will not transfer this conversation. You can call or text Russell directly and decide what you want to tell him.' : contactText, offerHuman: true, contactRequested: wantsContact, providedContact };
+    const declinedText = wantsContact
+      ? 'I will not transfer this conversation. You can ask Russell to contact you using just the contact information you choose to share.'
+      : 'I will not transfer this conversation. You can call or text Russell directly and decide what you want to tell him.';
+    return { mode: MODES.HUMAN, state, text: declined ? declinedText : contactText, offerHuman: true, contactRequested: wantsContact, providedContact };
   }
   if (signals.correction) {
     const currentCorrection = state.corrections.at(-1);

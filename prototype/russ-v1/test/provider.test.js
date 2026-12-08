@@ -90,6 +90,16 @@ test('F-018 stale remembered timing is not asserted as current', () => {
   assert.ok(questionCount(result.text) <= 1);
 });
 
+test('modal may is never remembered as a month, but explicit May timing still works', () => {
+  for (const input of ['I may face foreclosure.', 'A move may be coming.', 'May we come back later?']) {
+    assert.equal(move(input).state.facts.timeline, undefined);
+  }
+  for (const input of ['We need to sell by May.', 'We hope to close in May.', 'May.']) {
+    assert.equal(move(input).state.facts.timeline.status, 'current');
+    assert.equal(move(input).state.facts.timeline.value, 'may');
+  }
+});
+
 test('F-027 preserves multiple motivations without inventing a single real motive', () => {
   const result = move("We need more room, my commute is awful, and we're worried about the cost of moving.");
   assert.equal(result.state.facts.spaceNeed.value, true);

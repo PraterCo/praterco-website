@@ -113,6 +113,39 @@ test('F-022 and F-029 immediate human requests bypass discovery and confirmation
   }
 });
 
+test('natural seller wording passes the four Quality findings through the message API', async (t) => {
+  const { base, store } = await fixture(t);
+  const session = await login(base, 'seller@example.test', 'synthetic-seller-pass');
+  const start = () => createConversation(base, session);
+  const send = async (conversation, content) => {
+    const response = await request(base, session, `/api/conversations/${conversation.id}/messages`, 'POST', { content });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    return { ...data, reply: data.conversation.messages.at(-1).content };
+  };
+
+  const buyFirst = await send(await start(), 'Should I buy before I sell?');
+  assert.match(buyFirst.reply, /buying first.*selling first.*licensed lender/i);
+  assert.doesNotMatch(buyFirst.reply, /\?/);
+
+  const contact = await send(await start(), 'I want Russell to contact me, but don’t share this conversation.');
+  assert.equal(contact.controls.openHuman, 'contact');
+  assert.match(contact.reply, /will not transfer this conversation/i);
+  assert.match(contact.reply, /ask Russell to contact you/i);
+  assert.doesNotMatch(contact.reply, /\?/);
+
+  const financial = await start();
+  await send(financial, 'I am behind on payments and may face foreclosure.');
+  assert.equal(store.getConversation(financial.id, session.user.id).workingState.facts.timeline, undefined);
+  const followUp = await send(financial, 'I want to avoid a rushed decision.');
+  assert.doesNotMatch(followUp.reply, /earlier timing|current timing is may/i);
+  assert.doesNotMatch(followUp.conversation.understanding?.text ?? '', /earlier timing|current timing is may/i);
+
+  const uncertain = await send(await start(), 'I don’t know.');
+  assert.match(uncertain.reply, /fine not to know yet/i);
+  assert.doesNotMatch(uncertain.reply, /\?/);
+});
+
 test('participant response schema excludes private classification and provenance', async (t) => {
   const { base } = await fixture(t);
   const session = await login(base, 'seller@example.test', 'synthetic-seller-pass');
