@@ -56,6 +56,10 @@ test('Russell-side recovery has its own visible focusable surface and retry acti
   assert.match(app, /focusHeading\('#russellRecoveryTitle'\)/);
 });
 
+test('opening continuation requires a fresh affirmative choice to share context', () => {
+  assert.match(app, /function openHandoff\(channel = null\) \{[^}]*\$\('#handoffConsent'\)\.checked = false;[^}]*\$\('#handoffPanel'\)\.hidden = false;/);
+});
+
 test('successful handoff intentionally moves focus to the resulting status', () => {
   assert.match(html, /id="handoffStatus"[^>]*tabindex="-1"/);
   assert.match(app, /\$\('#handoffStatus'\)\.focus\(\)/);

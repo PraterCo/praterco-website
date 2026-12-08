@@ -315,6 +315,8 @@ async function updateUnderstanding(payload) {
 }
 
 function openHandoff(channel = null) {
+  // Each continuation starts with a fresh choice about sharing the conversation.
+  $('#handoffConsent').checked = false;
   $('#handoffPanel').hidden = false;
   setText('#handoffError', '');
   setText('#handoffStatus', '');
