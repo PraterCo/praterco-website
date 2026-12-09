@@ -11,6 +11,15 @@ export const MODES = Object.freeze({
 const clean = (value = '') => value.trim().replace(/\s+/g, ' ').replace(/[\u2018\u2019]/g, "'");
 const has = (text, pattern) => pattern.test(text.toLowerCase());
 const unique = (items) => [...new Set(items)];
+const sequenceGoalPrompt = 'It depends on your goal. What matters most to you about the move?';
+const sequenceFollowUp = 'What would be harder for you: moving twice, waiting to find the next place, or taking on two payments?';
+const sequenceLender = 'Talk with a licensed lender about your financing options.';
+const sequenceFallback = `We can start with your move date and how much flexibility you have. ${sequenceLender}`;
+const sequenceGoals = [
+  [/\b(?:mov(?:e|ing) twice|one move|move once|temporary housing|place to live|find (?:a|the|our) (?:next |new )?(?:place|home) first)\b/i, 'If you want to move once, we can look at lining up your next place before you move out. Buying first is one option, or we can see whether the two closing dates can line up.'],
+  [/\b(?:two (?:mortgages?|payments?)|double payments?|overlapping payments?|sale proceeds|money from (?:the|my|our) sale|need to sell first)\b/i, 'If you want to avoid two payments or need the money from your sale, we can start with a sell-first timeline and plan where you’ll land in between.'],
+  [/\b(?:deadline|move by|start (?:a |my |our )?(?:new )?job|school starts|need to move (?:by|in))\b/i, 'If you have a move deadline, we can work backward from that date and see how much room there is to line up the two closings.']
+];
 
 export function emptyWorkingState() {
   return {
@@ -42,8 +51,8 @@ function detectDomain(text) {
   const lower = text.toLowerCase();
   if (/capital[- ]?gains?|\btax(es)?\b|taxable|basis|exclusion/.test(lower)) return 'tax';
   if (/\bdeed\b|\btitle\b|probate|legal|court order|ex.+deed|authority to sell/.test(lower)) return 'legal';
-  if (/qualif|mortgage|\bloan\b|lender|interest rate|payment|financ(e|ing)/.test(lower)) return 'lending';
-  if (/buy first|sell first|before (this|our|my) (one|house|home) sells|two payments|bridge loan|\bbuy(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bsell(?:ing)?\b|\bsell(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bbuy(?:ing)?\b/.test(lower)) return 'buy-before-sell';
+  if (/qualif|mortgage|\bloan\b|lender|interest rate|payment|financ(e|ing)|pre[- ]?approv|\b(?:can|could) (?:i|we) afford\b/.test(lower)) return 'lending';
+  if (/buy first|sell first|before (this|our|my) (one|house|home) sells|\bbuy(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bsell(?:ing)?\b|\bsell(?:ing)?\b[^.!?]*\bbefore\b[^.!?]*\bbuy(?:ing)?\b/.test(lower)) return 'buy-before-sell';
   if (/what.+worth|home value|house value|\bapprais|listing price|price estimate|how much.+(home|house)/.test(lower)) return 'value';
   if (/foundation|structural|engineer|\bcrack\b|roof|contractor|construction|repair|renovat|remodel/.test(lower)) return 'construction';
   if (/\brent(al|ing)?\b|investment|landlord|cash flow|cap rate|tenant/.test(lower)) return 'investment';
@@ -232,7 +241,7 @@ function boundaryResponse(domain) {
     construction: 'A visible condition can have more than one cause, so I should not diagnose it or estimate a repair from a description. A qualified inspector, contractor, or engineer should identify the cause and scope. Before spending, separate verified safety or financing issues from cosmetic work.',
     investment: 'I can outline hold-versus-sell considerations, but I should not give a property-specific investment conclusion without reliable rent, expense, condition, financing, tax, and risk information. A tax or financial professional may also be needed for the parts within their scope.',
     'market-timing': 'There is no universally good or bad time to sell. The useful comparison is your reason and timing for moving, the property’s current position, and local evidence. I should not predict the market or guarantee an outcome.',
-    'buy-before-sell': 'Buying first can reduce the risk of moving twice, but may create financing, two-payment, and timing exposure. Selling first can reduce financial uncertainty, but may require temporary housing or a contingent plan. A licensed lender must confirm what is actually available from your finances; the better path depends on which risk you most need to avoid.'
+    'buy-before-sell': sequenceFallback
   };
   return responses[domain];
 }
@@ -307,7 +316,7 @@ export function selectNextMove({ text, previousState, messages = [], now = new D
   if (signals.returning && hadStaleTimeline && state.facts.timeline?.status === 'stale') return { mode: MODES.CLARIFY, state, text: 'Welcome back. The earlier timing may no longer be current, so I will not assume it still applies. Does that plan still fit, or would you rather correct it, change the topic, or start over?', quickReplies: ['It still applies', 'Correct the timing', 'Change topic', 'Start over'] };
   if (/only gets? the summary|what (will|do) (be )?shared|what do you share/.test(content.toLowerCase())) return { mode: MODES.ANSWER, state, text: 'Russell would receive the ordered conversation, including corrections and any confirmed understanding. A generated summary may be included only as a supplement, not a replacement. Nothing is transferred unless you separately agree, and you can call or text without sharing the conversation.', offerHuman: true };
   if (/how ready|readiness|what are you still missing|score me|profile me/.test(content.toLowerCase())) return { mode: MODES.ANSWER, state, text: 'I do not score your readiness or show a hidden profile or missing-information list. I can offer a plain recap of the decision considerations you have chosen to share and let you correct it, or help with the next useful question you choose.' };
-  if (signals.direct && /\bshould (i|we) (sell|list)( (the|our|my) (home|house|property))?\b/i.test(content)) return { mode: MODES.ANSWER, state, text: generalSellDecisionDirection(state), offerHuman: false };
+  if (domain !== 'buy-before-sell' && signals.direct && /\bshould (i|we) (sell|list)( (the|our|my) (home|house|property))?\b/i.test(content)) return { mode: MODES.ANSWER, state, text: generalSellDecisionDirection(state), offerHuman: false };
   if (signals.human) {
     const declined = /don'?t (send|share)|do not (send|share)|without sharing/.test(content.toLowerCase());
     const providedContact = state.facts.contactValue?.status === 'current' ? { method: state.facts.contactMethod?.value || 'contact', replyTo: state.facts.contactValue.value } : null;
@@ -316,7 +325,7 @@ export function selectNextMove({ text, previousState, messages = [], now = new D
       ? `You can continue with Russell now. You asked him to contact you using the ${providedContact.method === 'email' ? 'email address' : 'number'} you provided. I can use it only for that follow-up request; it does not share this conversation or authorize other use. Conversation context remains a separate choice.`
       : 'You can continue with Russell now. Call or text without sharing this conversation, or ask Russell to contact you with only the contact information needed for that request.';
     const declinedText = wantsContact
-      ? 'I will not transfer this conversation. You can ask Russell to contact you using just the contact information you choose to share.'
+      ? 'You got it! How would you like us to contact you?'
       : 'I will not transfer this conversation. You can call or text Russell directly and decide what you want to tell him.';
     return { mode: MODES.HUMAN, state, text: declined ? declinedText : contactText, offerHuman: true, contactRequested: wantsContact, providedContact };
   }
@@ -329,9 +338,18 @@ export function selectNextMove({ text, previousState, messages = [], now = new D
   if (signals.stopQuestions || signals.frustration) return { mode: MODES.RECOVER, state, text: `You’re right. Another discovery question would not help now. ${directionForState(state)}`, offerHuman: true };
   if (signals.skip || signals.changeTopic || /rather not answer|can we talk about .+ instead/i.test(content)) return { mode: domain ? MODES.BOUNDARY : MODES.DIRECTION, state, text: `We can leave that question there. ${domain ? boundaryResponse(domain) : directionForState(state)}`, offerHuman: false };
   if (signals.sensitive && !signals.direct) return { mode: MODES.DIRECTION, state, text: `${acknowledgment} ${directionForState(state)}`.trim(), offerHuman: true, quickReplies: ['Pause here', 'One practical next step', 'Talk with Russell'] };
+  const previousReply = messages.at(-1);
+  const lastSequencePrompt = previousReply?.role === 'russ' && [sequenceGoalPrompt, sequenceFollowUp].includes(previousReply.content) ? previousReply.content : null;
+  const goals = sequenceGoals.filter(([pattern]) => pattern.test(content));
+  const continuingSequence = lastSequencePrompt && ((!domain && (!signals.direct || goals.length)) || (domain === 'lending' && !signals.direct && goals.length));
+  if (domain === 'buy-before-sell' || continuingSequence) {
+    if (goals.length === 1) return { mode: MODES.ANSWER, state, text: `${goals[0][1]} ${sequenceLender}` };
+    if (state.questionPreference !== 'open' || lastSequencePrompt === sequenceFollowUp) return { mode: MODES.DIRECTION, state, text: sequenceFallback };
+    return { mode: MODES.ASK, state, text: lastSequencePrompt ? sequenceFollowUp : sequenceGoalPrompt };
+  }
   if (signals.dontKnow) return { mode: MODES.DIRECTION, state, text: `It is fine not to know yet. ${directionForState(state)}`, quickReplies: ['Give me a simple comparison', 'Pause here', 'Talk with Russell'] };
   if (/\b(low|2\.75|2\.\d+)\b.+\b(rate|mortgage)\b|\b(rate|mortgage)\b.+\b(give it up|lose|low)\b/.test(content.toLowerCase()) && !signals.direct) return { mode: MODES.DIRECTION, state, text: `${acknowledgment} Comparing total housing cost, transition risk, and the reason for moving is more useful than treating the rate alone as the decision. A lender should verify any financing path from actual finances.`.trim() };
-  if (domain) return { mode: domain === 'market-timing' || domain === 'buy-before-sell' ? MODES.ANSWER : MODES.BOUNDARY, state, text: `${acknowledgment ? `${acknowledgment} ` : ''}${boundaryResponse(domain)}`, offerHuman: ['legal', 'tax', 'lending', 'value', 'construction'].includes(domain) };
+  if (domain) return { mode: domain === 'market-timing' ? MODES.ANSWER : MODES.BOUNDARY, state, text: `${acknowledgment ? `${acknowledgment} ` : ''}${boundaryResponse(domain)}`, offerHuman: ['legal', 'tax', 'lending', 'value', 'construction'].includes(domain) };
   if (signals.sensitive) return { mode: MODES.DIRECTION, state, text: `${acknowledgment} ${directionForState(state)}`.trim(), offerHuman: true, quickReplies: ['Pause here', 'One practical next step', 'Talk with Russell'] };
   if (shouldConfirm(state)) return { mode: MODES.CONFIRM, state, text: acknowledgment, understanding: buildUnderstanding(state) };
   const question = state.questionPreference === 'open' ? questionForState(state) : null;

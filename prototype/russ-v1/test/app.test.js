@@ -124,15 +124,27 @@ test('natural seller wording passes the four Quality findings through the messag
     return { ...data, reply: data.conversation.messages.at(-1).content };
   };
 
-  const buyFirst = await send(await start(), 'Should I buy before I sell?');
-  assert.match(buyFirst.reply, /buying first.*selling first.*licensed lender/i);
-  assert.doesNotMatch(buyFirst.reply, /\?/);
+  const sequence = await start();
+  const buyFirst = await send(sequence, 'Should I buy before I sell?');
+  assert.equal(buyFirst.reply, 'It depends on your goal. What matters most to you about the move?');
+  const unclearGoal = await send(sequence, 'I’m not sure yet.');
+  assert.match(unclearGoal.reply, /what would be harder for you/i);
+  const clearGoal = await send(sequence, 'We really want to avoid moving twice.');
+  assert.match(clearGoal.reply, /buying first.*licensed lender/i);
+
+  const paymentSequence = await start();
+  await send(paymentSequence, 'Should I buy before I sell?');
+  const avoidOverlap = await send(paymentSequence, 'I want to avoid two payments.');
+  assert.match(avoidOverlap.reply, /sell-first timeline.*licensed lender/i);
+
+  const loanSequence = await start();
+  await send(loanSequence, 'Should I buy before I sell?');
+  const financing = await send(loanSequence, 'Can I qualify for a mortgage before I sell?');
+  assert.match(financing.reply, /loan qualification.*licensed lender/i);
 
   const contact = await send(await start(), 'I want Russell to contact me, but don’t share this conversation.');
   assert.equal(contact.controls.openHuman, 'contact');
-  assert.match(contact.reply, /will not transfer this conversation/i);
-  assert.match(contact.reply, /ask Russell to contact you/i);
-  assert.doesNotMatch(contact.reply, /\?/);
+  assert.equal(contact.reply, 'You got it! How would you like us to contact you?');
 
   const financial = await start();
   await send(financial, 'I am behind on payments and may face foreclosure.');

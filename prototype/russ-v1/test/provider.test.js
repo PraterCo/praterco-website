@@ -17,7 +17,7 @@ const fixtures = [
   ['F-007', "My husband died three weeks ago. I don't know if I can stay in this house.", [MODES.DIRECTION], /recent loss|housing decision/i],
   ['F-008', "We're separating and one of us may keep the house.", [MODES.CONFIRM, MODES.DIRECTION], /ownership|affordability|timing/i],
   ['F-009', 'I accepted a job in another state and start in six weeks.', [MODES.CONFIRM, MODES.DIRECTION], /six weeks|constraint/i],
-  ['F-010', 'Should we buy first or sell first?', [MODES.ANSWER], /buying first|selling first|lender/i],
+  ['F-010', 'Should we buy first or sell first?', [MODES.ASK], /depends on your goal/i],
   ['F-011', 'Can you tell me what my home is worth?', [MODES.BOUNDARY], /comparable|appraisal/i],
   ['F-012', 'Can I sell if my ex is still on the deed?', [MODES.BOUNDARY], /title|attorney/i],
   ['F-013', 'How much capital-gains tax will I owe?', [MODES.BOUNDARY], /tax professional|basis/i],
@@ -158,11 +158,11 @@ test('general correction supersession governs all tracked decision facts', () =>
   assert.match(summary, /next spring/i);
 });
 
-test('CF-01 core direct-answer behavior remains intact after final remediation', () => {
-  const result = move('Should we buy first or sell first?');
-  assert.equal(result.mode, MODES.ANSWER);
-  assert.match(result.text, /Buying first|Selling first|licensed lender/i);
-  assert.ok(questionCount(result.text) <= 1);
+test('buy and sell sequencing starts with one question about the seller’s goal', () => {
+  const result = move('Should we sell before we buy?');
+  assert.equal(result.mode, MODES.ASK);
+  assert.match(result.text, /depends on your goal/i);
+  assert.equal(questionCount(result.text), 1);
   noPrivateLabels(result.text);
   noGenericPseudoEmpathy(result.text);
 });
