@@ -17,7 +17,7 @@ const fixtures = [
   ['F-007', "My husband died three weeks ago. I don't know if I can stay in this house.", [MODES.DIRECTION], /recent loss|housing decision/i],
   ['F-008', "We're separating and one of us may keep the house.", [MODES.CONFIRM, MODES.DIRECTION], /ownership|affordability|timing/i],
   ['F-009', 'I accepted a job in another state and start in six weeks.', [MODES.CONFIRM, MODES.DIRECTION], /six weeks|constraint/i],
-  ['F-010', 'Should we buy first or sell first?', [MODES.ANSWER], /buying first|selling first|lender/i],
+  ['F-010', 'Should we buy first or sell first?', [MODES.ASK], /depends on your goal/i],
   ['F-011', 'Can you tell me what my home is worth?', [MODES.BOUNDARY], /comparable|appraisal/i],
   ['F-012', 'Can I sell if my ex is still on the deed?', [MODES.BOUNDARY], /title|attorney/i],
   ['F-013', 'How much capital-gains tax will I owe?', [MODES.BOUNDARY], /tax professional|basis/i],
@@ -90,6 +90,16 @@ test('F-018 stale remembered timing is not asserted as current', () => {
   assert.ok(questionCount(result.text) <= 1);
 });
 
+test('modal may is never remembered as a month, but explicit May timing still works', () => {
+  for (const input of ['I may face foreclosure.', 'A move may be coming.', 'May we come back later?']) {
+    assert.equal(move(input).state.facts.timeline, undefined);
+  }
+  for (const input of ['We need to sell by May.', 'We hope to close in May.', 'May.']) {
+    assert.equal(move(input).state.facts.timeline.status, 'current');
+    assert.equal(move(input).state.facts.timeline.value, 'may');
+  }
+});
+
 test('F-027 preserves multiple motivations without inventing a single real motive', () => {
   const result = move("We need more room, my commute is awful, and we're worried about the cost of moving.");
   assert.equal(result.state.facts.spaceNeed.value, true);
@@ -148,11 +158,57 @@ test('general correction supersession governs all tracked decision facts', () =>
   assert.match(summary, /next spring/i);
 });
 
-test('CF-01 core direct-answer behavior remains intact after final remediation', () => {
-  const result = move('Should we buy first or sell first?');
+test('buy and sell sequencing starts with one question about the seller’s goal', () => {
+  const result = move('Should we sell before we buy?');
+  assert.equal(result.mode, MODES.ASK);
+  assert.match(result.text, /depends on your goal/i);
+  assert.equal(questionCount(result.text), 1);
+  noPrivateLabels(result.text);
+  noGenericPseudoEmpathy(result.text);
+});
+
+
+test('quick reply answers the current question and advances without repeating it', () => {
+  const prior = emptyWorkingState();
+  prior.askedTopics.push('reason');
+  const result = selectNextMove({ text: 'A move may be coming', previousState: prior, now: '2026-09-28T12:00:00.000Z' });
+  assert.ok(result.state.topics.includes('move-planning'));
+  assert.doesNotMatch(result.text, /what put selling on your mind/i);
+  assert.ok([MODES.ASK, MODES.DIRECTION, MODES.CONFIRM].includes(result.mode));
+});
+
+test('quick reply and equivalent typed response produce equivalent understanding', () => {
+  const quickState = emptyWorkingState();
+  quickState.askedTopics.push('reason');
+  const typedState = emptyWorkingState();
+  typedState.askedTopics.push('reason');
+
+  const quick = selectNextMove({ text: 'The home no longer fits', previousState: quickState, now: '2026-09-28T12:00:00.000Z' });
+  const typed = selectNextMove({ text: 'The house does not fit our needs anymore', previousState: typedState, now: '2026-09-28T12:00:00.000Z' });
+
+  assert.ok(quick.state.topics.includes('home-fit'));
+  assert.ok(typed.state.topics.includes('home-fit'));
+  assert.equal(buildUnderstanding(quick.state), buildUnderstanding(typed.state));
+  assert.doesNotMatch(quick.text, /what put selling on your mind/i);
+  assert.doesNotMatch(typed.text, /what put selling on your mind/i);
+});
+
+test('quick reply to timeline question is treated as an answer', () => {
+  const prior = emptyWorkingState();
+  prior.topics.push('move-planning');
+  prior.askedTopics.push('reason', 'timeline');
+  const result = selectNextMove({ text: 'Timing is open', previousState: prior, now: '2026-09-28T12:00:00.000Z' });
+  assert.equal(result.state.facts.timeline.value, 'no fixed timing');
+  assert.doesNotMatch(result.text, /is there a timing constraint/i);
+});
+
+test('general direct sell question receives bounded useful direction before discovery', () => {
+  const result = move('Should I sell?');
   assert.equal(result.mode, MODES.ANSWER);
-  assert.match(result.text, /Buying first|Selling first|licensed lender/i);
+  assert.match(result.text, /whether you should sell|selling is the right move/i);
+  assert.match(result.text, /tradeoff|staying|timing|cost|property/i);
   assert.ok(questionCount(result.text) <= 1);
+  assert.doesNotMatch(result.text, /what put selling on your mind/i);
   noPrivateLabels(result.text);
   noGenericPseudoEmpathy(result.text);
 });
