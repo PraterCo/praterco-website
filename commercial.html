@@ -5,6 +5,7 @@
 <meta property="og:title" content="Commercial Real Estate | RA Prater Co.">
 <meta property="og:description" content="Browse Greater Sacramento commercial properties for sale and lease. Work with Russell Prater to buy, lease, or market commercial property.">
 <link rel="stylesheet" href="styles.css">
+<script defer src="js/property-calculators.js"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "RealEstateAgent", "name": "RA Prater Co.", "url": "https://www.praterco.com", "telephone": "+1-916-213-8844", "email": "russ@praterco.com", "address": {"@type": "PostalAddress", "streetAddress": "2365 Iron Point Rd Ste 200", "addressLocality": "Folsom", "addressRegion": "CA", "postalCode": "95630-8713", "addressCountry": "US"}, "areaServed": ["Sacramento", "Carmichael", "Arden-Arcade", "Fair Oaks"], "founder": "Russell Prater"}</script>
 </head><body>
 <div class="compliance">Russell Prater, REALTOR® · CA DRE #02012559 · RE/MAX Gold · Broker CA DRE #01215931 · Each office independently owned and operated.</div>
@@ -30,32 +31,68 @@
         <a class="btn community-search-btn" href="https://rprater.remax.com/index.php?advanced=1&amp;display=Sacramento-Roseville-Folsom&amp;areas%5B%5D=metropolitan+area%3ASacramento-Roseville-Folsom%3Aca&amp;pak=metropolitan+area%3Ag50_9qcuweu0&amp;beds=0&amp;baths=0&amp;min=0&amp;max=100000000&amp;minacres=0&amp;maxacres=50000&amp;minfootage=0&amp;maxfootage=30000&amp;walkscore=&amp;yearbuilt=0&amp;types%5B%5D=4&amp;sortby=listings.listingdate+DESC&amp;agency_photos=&amp;view_timing=2&amp;rtype=grid">Properties for sale</a>
         <a class="btn community-search-btn" href="https://rprater.remax.com/index.php?advanced=1&amp;display=Sacramento-Roseville-Folsom&amp;areas%5B%5D=metropolitan+area%3ASacramento-Roseville-Folsom%3Aca&amp;pak=metropolitan+area%3Ag50_9qcuweu0&amp;beds=0&amp;baths=0&amp;min=0&amp;max=100000000&amp;minacres=0&amp;maxacres=50000&amp;minfootage=0&amp;maxfootage=30000&amp;walkscore=&amp;yearbuilt=0&amp;types%5B%5D=17&amp;sortby=listings.listingdate+DESC&amp;agency_photos=&amp;view_timing=2&amp;rtype=grid">Spaces for lease</a>
       </nav>
-      <a class="community-email commercial-inline-link" href="#commercial-owners">Sell or lease out your property</a>
+      <div class="property-entry-actions">
+        <a class="community-email commercial-inline-link" href="#occupancy-cost">Estimate lease cost</a>
+        <a class="community-email commercial-inline-link" href="#commercial-owners">Sell or lease out your property</a>
+      </div>
     </div>
     <img class="commercial-hero-image" src="assets/commercial-services.jpg" alt="">
   </div>
 </section>
 <section class="section commercial-section">
   <div class="container">
-    <h2>Find a property that fits your plans</h2>
+    <h2>Compare space against business requirements</h2>
     <div class="grid3 commercial-service-grid">
       <article class="feature">
         <h3>Buy for your business</h3>
-        <p>Compare properties by location, intended use, operating costs, and the room you need to grow.</p>
+        <p>Confirm permitted use, parking, access, power, and room to expand. Compare purchase and build-out costs against leasing.</p>
       </article>
       <article class="feature">
         <h3>Lease a space</h3>
-        <p>Look at rent and expenses together, along with build-out, parking, access, and your move-in timeline.</p>
+        <p>Compare base rent, pass-through charges, rent increases, improvement allowances, and the earliest usable move-in date.</p>
       </article>
       <article class="feature">
         <h3>Buy an investment property</h3>
-        <p>Review rents, lease terms, vacancy, and operating expenses against your goals.</p>
+        <p>Review the rent roll, lease expirations, vacancy, and operating expenses. <a class="community-email" href="investors.html#deal-calculator">Run the deal numbers</a>.</p>
       </article>
     </div>
     <a class="community-email commercial-inline-link" href="mailto:russ@praterco.com?subject=Commercial%20property%20search&amp;body=Hi%20Russell%2C%0D%0A%0D%0AI%E2%80%99d%20like%20help%20finding%20a%20commercial%20property.%0D%0A%0D%0ABuying%20or%20leasing%3A%0D%0APreferred%20locations%3A%0D%0AIntended%20use%3A%0D%0ASpace%20and%20budget%3A%0D%0ATarget%20move%20date%3A%0D%0A">Ask Russell for help with a search</a>
   </div>
 </section>
-<section class="section soft commercial-section">
+<section class="section business-section" aria-labelledby="occupancy-cost">
+  <div class="container">
+    <h2 id="occupancy-cost" tabindex="-1">Estimate your lease cost</h2>
+    <p>Convert a quoted rent and additional charges to a monthly and annual budget.</p>
+    <div class="business-calculator">
+      <form id="occupancy-cost-form" class="business-form">
+        <label for="lease-size">Rentable square feet<input id="lease-size" type="number" inputmode="decimal" min="1" step="1" required></label>
+        <label for="lease-base">Base rent per sq. ft.<input id="lease-base" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+        <label for="lease-additional">Additional charges per sq. ft.<input id="lease-additional" type="number" inputmode="decimal" min="0" step="0.01"></label>
+        <label for="lease-period">How the rates are quoted<select id="lease-period"><option value="month">Per month</option><option value="year">Per year</option></select></label>
+        <button class="btn community-search-btn" type="submit">Calculate lease cost</button>
+      </form>
+      <dl class="business-results" aria-live="polite" aria-atomic="true">
+        <div><dt>Monthly base rent</dt><dd id="lease-base-monthly">—</dd></div>
+        <div><dt>Monthly additional charges</dt><dd id="lease-additional-monthly">—</dd></div>
+        <div><dt>Estimated monthly total</dt><dd id="lease-total-monthly">—</dd></div>
+        <div><dt>Estimated annual total</dt><dd id="lease-total-annual">—</dd></div>
+      </dl>
+    </div>
+    <p class="note">Use the same time period for both rates. Enter only charges paid on top of base rent, such as estimated triple-net (NNN) charges. The estimate excludes concessions, rent increases, build-out, and other costs you haven’t entered.</p>
+    <noscript><p>Enable JavaScript to use this calculator.</p></noscript>
+  </div>
+</section>
+<section class="section soft business-section" aria-labelledby="commercial-market">
+  <div class="container">
+    <h2 id="commercial-market">Sacramento market snapshot</h2>
+    <p>Q3 2026 marketwide vacancy by property type.</p>
+    <dl class="business-results business-market">
+      <div><dt>Office vacancy</dt><dd>18.0%<a class="community-email" href="https://www.cbre.com/insights/figures/sacramento-office-figures-q3-2026">CBRE office report</a></dd></div>
+      <div><dt>Industrial vacancy</dt><dd>7.4%<a class="community-email" href="https://www.colliers.com/en/research/sacramento/sacramento-industrial-market-report-2026-q3">Colliers industrial report</a></dd></div>
+    </dl>
+  </div>
+</section>
+<section class="section commercial-section">
   <div class="container">
     <h2 id="commercial-owners" tabindex="-1">Sell or lease out your property</h2>
     <p>We’ll start with your goals, the property’s current condition and occupancy, and your timeline. From there, Russell can help you compare pricing, marketing, and the terms that matter to you.</p>

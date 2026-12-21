@@ -301,3 +301,21 @@ footer a{display:block;margin:7px 0}
   .commercial-hero .split{gap:22px}
   .commercial-hero-image{aspect-ratio:2/1;max-height:300px}
 }
+
+/* Commercial and investment decision tools */
+.business-section{padding:clamp(36px,6vw,72px) 0}
+.business-section>div>p{max-width:68ch}
+.business-calculator{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.business-form,.business-results{padding:clamp(14px,3vw,25px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.business-form{display:grid;gap:12px}
+.business-form label{display:grid;gap:4px;color:var(--navy);font-weight:700}
+.business-form input,.business-form select{width:100%;min-height:44px;padding:8px;border:1px solid #a8adb3;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+.business-form button{font:inherit;font-weight:800;cursor:pointer;justify-self:start}
+.business-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+.business-results dt{color:var(--muted)}
+.business-results dd{margin:0;color:var(--navy);font-weight:800;font-size:clamp(1.2rem,2.4vw,1.7rem);overflow-wrap:anywhere}
+.business-market{max-width:640px}
+.business-market dd a{display:block;width:fit-content;font-size:.9rem}
+.business-section [tabindex="-1"]{scroll-margin-top:136px}
+.business-section :focus-visible,.investor-page a:focus-visible{outline:3px solid #855916;outline-offset:3px}
+@media(max-width:700px){.business-calculator{grid-template-columns:1fr}}
