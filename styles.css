@@ -264,3 +264,20 @@ footer a{display:block;margin:7px 0}
 #property-search,#community-guides{scroll-margin-top:136px}
 .community-guides-heading{margin:clamp(28px,5vw,60px) 0 0}
 .community-guide-grid{padding-top:22px}
+
+/* Buyer and seller entry points */
+.home-property-choices{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  width:min(100%,440px);
+}
+.home-property-choices .btn{text-align:center;padding-inline:12px}
+.seller-entry-actions{margin-top:20px}
+.seller-entry-actions a:focus-visible{outline:3px solid #855916;outline-offset:3px}
+.seller-questions-heading{font-size:clamp(1.75rem,3vw,2.6rem)}
+.seller-experience .conversation-shell{padding-top:24px}
+@media(max-width:620px){
+  .russ-page .nav{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .russ-page .nav .brand{width:min(100%,210px)}
+}
