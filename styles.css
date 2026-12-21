@@ -239,3 +239,28 @@ footer a{display:block;margin:7px 0}
 @media(max-width:640px){
   .community-guide-grid{grid-template-columns:1fr}
 }
+
+/* Property search entry points */
+.property-entry-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 14px;
+}
+.hero .property-entry-actions{margin:22px 0 26px}
+.property-entry-primary{min-height:48px;background:#fff;color:var(--navy)}
+.property-entry-primary:hover{background:var(--cream)}
+.property-entry-phone{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:#fff;
+  text-decoration:underline;
+  text-underline-offset:.18em;
+}
+.hero .property-entry-actions a:focus-visible{outline:3px solid #f0ca81;outline-offset:3px}
+.buyer-search-actions{margin:20px 0}
+.property-entry-actions .community-email{display:inline-flex;align-items:center;min-height:44px}
+#property-search,#community-guides{scroll-margin-top:136px}
+.community-guides-heading{margin:clamp(28px,5vw,60px) 0 0}
+.community-guide-grid{padding-top:22px}
