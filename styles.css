@@ -281,3 +281,23 @@ footer a{display:block;margin:7px 0}
   .russ-page .nav{grid-template-columns:minmax(0,1fr) auto;gap:12px}
   .russ-page .nav .brand{width:min(100%,210px)}
 }
+
+/* Commercial listing and owner paths */
+.commercial-hero{padding:clamp(36px,6vw,76px) 0}
+.commercial-hero h1{font-size:clamp(2.35rem,5vw,4.25rem)}
+.commercial-hero p,.commercial-section p{max-width:62ch}
+.commercial-hero-image{width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover}
+.commercial-search-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:430px;margin-top:22px}
+.commercial-search-actions .btn{text-align:center;padding-inline:8px}
+.commercial-inline-link{display:inline-flex;align-items:center;min-height:44px}
+.commercial-hero .commercial-inline-link{margin-top:8px}
+.commercial-section{padding:clamp(36px,6vw,72px) 0}
+.commercial-service-grid{margin-bottom:12px}
+.commercial-service-grid h3{margin-bottom:8px}
+.commercial-service-grid p{margin:0}
+#commercial-owners{scroll-margin-top:136px}
+.commercial-page a:focus-visible{outline:3px solid #855916;outline-offset:3px}
+@media(max-width:940px){
+  .commercial-hero .split{gap:22px}
+  .commercial-hero-image{aspect-ratio:2/1;max-height:300px}
+}
