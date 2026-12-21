@@ -211,3 +211,31 @@ footer a{display:block;margin:7px 0}
   .question-area,.conversation-progress span,.decision-choice,.answer-option{transition:none}
   .conversation-exchange,.decision-result,.thinking-message span{animation:none}
 }
+
+/* Community guides and property search */
+.communities-section .community{
+  background-image:linear-gradient(0deg,rgba(7,27,51,.98),rgba(7,27,51,.38)),var(--community-image);
+  background-size:cover;
+  background-position:center;
+}
+.community-guide-hero{padding:clamp(36px,6vw,72px) 0}
+.community-guide-hero h1{font-size:clamp(2.25rem,5vw,4.5rem)}
+.community-guide-hero p{max-width:58ch;margin:0 0 20px}
+.community-jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.community-jump a{display:inline-flex;align-items:center;min-height:44px;padding:6px 15px;border:1px solid #a8adb3;border-radius:999px;color:var(--navy);font-weight:700}
+.community-jump a:hover{background:var(--navy);color:#fff}
+.community-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-block:clamp(28px,5vw,60px)}
+.community-guide-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.community-guide-card>img{width:100%;height:clamp(150px,20vw,230px);object-fit:cover}
+.community-guide-copy{display:flex;flex:1;flex-direction:column;padding:clamp(18px,3vw,30px)}
+.community-guide-copy h2{margin:0 0 10px;font-size:clamp(1.85rem,3vw,2.5rem);scroll-margin-top:136px}
+.community-guide-copy p{margin:0 0 18px;max-width:62ch}
+.community-guide-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:auto}
+.community-search-btn{min-height:44px;padding:8px 14px;background:var(--navy2);color:#fff}
+.community-search-btn:hover{background:var(--navy)}
+.community-email{font-weight:700;text-decoration:underline;text-underline-offset:.18em;color:var(--navy2)}
+.community-guide-actions .community-email{display:inline-flex;align-items:center;min-height:44px}
+.community-guide :focus-visible,.communities a:focus-visible,.community-email:focus-visible{outline:3px solid #855916;outline-offset:3px}
+@media(max-width:640px){
+  .community-guide-grid{grid-template-columns:1fr}
+}
