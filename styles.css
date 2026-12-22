@@ -319,3 +319,13 @@ footer a{display:block;margin:7px 0}
 .business-section [tabindex="-1"]{scroll-margin-top:136px}
 .business-section :focus-visible,.investor-page a:focus-visible{outline:3px solid #855916;outline-offset:3px}
 @media(max-width:700px){.business-calculator{grid-template-columns:1fr}}
+
+/* Seller inquiry and calculator follow-up */
+.seller-inquiry{max-width:640px;margin:0 0 40px}
+.seller-inquiry h2{font-size:clamp(1.65rem,3vw,2.35rem)}
+#home-value,#seller-questions{scroll-margin-top:136px}
+.seller-inquiry [hidden]{display:none}
+.seller-inquiry .business-form p{margin:0;color:var(--muted)}
+.seller-inquiry :focus-visible{outline:3px solid #855916;outline-offset:3px}
+.seller-inquiry-contact{margin-top:8px}
+.business-share a{display:inline-flex;align-items:center;min-height:44px}
