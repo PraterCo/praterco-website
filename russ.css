@@ -15,7 +15,7 @@
 .russ-entry span{font-size:.78rem;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.russ-entry strong{font-size:1.3rem;line-height:1.15}.russ-entry em{font-style:normal;color:var(--green);font-weight:900}
 .russ-signoff{margin:34px 0 0;color:var(--muted);font-size:.95rem}
 .thought-room{min-height:calc(100vh - 112px);padding:64px 0 70px;overflow:hidden;background:radial-gradient(circle at 12% 8%,#f2eee4 0,transparent 28%),var(--paper)}
-.thought-room-head{max-width:760px;margin-bottom:34px}.thought-room-head h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.8rem,6vw,5.4rem);line-height:1;letter-spacing:-.04em;margin:0 0 16px}.thought-room-head p{font-size:1.12rem;color:var(--muted);max-width:620px}
+.thought-room-head{max-width:760px;margin-bottom:34px}.thought-room-head h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.8rem,6vw,5.4rem);line-height:1;letter-spacing:-.04em;margin:0 0 16px;color:var(--navy)}.thought-room-head p{font-size:1.12rem;color:var(--ink);max-width:620px}
 .thought-board{position:relative;min-height:600px;border:1px solid var(--line);border-radius:26px;background:rgba(255,255,255,.64);overflow:hidden;box-shadow:0 24px 70px rgba(41,52,45,.07)}
 .thought{position:absolute;max-width:270px;padding:15px 18px;border:1px solid #d7d9d2;border-radius:14px;background:#fff;color:var(--ink);font-weight:750;line-height:1.25;box-shadow:0 9px 28px rgba(31,50,41,.07);transition:.2s ease;transform:rotate(var(--r,0deg))}
 .thought:hover,.thought:focus{z-index:10;transform:rotate(0) scale(1.06);border-color:var(--green);box-shadow:0 16px 38px rgba(31,50,41,.16);outline:none}
