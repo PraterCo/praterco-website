@@ -24,3 +24,21 @@
 .room-note{margin-top:20px;color:var(--muted);text-align:center}
 @media(max-width:900px){.russ-entry-grid{grid-template-columns:repeat(2,1fr)}.thought-board{min-height:auto;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.thought,.blank-thought{position:static!important;transform:none!important;max-width:none}.blank-thought{text-align:center}}
 @media(max-width:620px){.russ-page .links{display:none}.russ-home-hero{padding:52px 0}.russ-entry-grid{grid-template-columns:1fr}.russ-entry{min-height:118px}.thought-board{grid-template-columns:1fr}.thought-room{padding-top:44px}.thought-room-head h1{font-size:3rem}}
+
+.thought,.blank-thought,.reply-row button{
+  min-height:44px;
+  border:2px solid var(--green);
+  cursor:pointer;
+}
+.reply-row button{
+  padding:8px 16px;
+  border-radius:8px;
+  background:var(--green);
+  color:#fff;
+  font:inherit;
+  font-weight:750;
+}
+.reply-row button:hover,.blank-thought:hover{background:var(--green2)}
+.quick-replies,.blueprint-actions{display:flex;flex-wrap:wrap;gap:8px}
+.quick-replies{margin-top:8px}
+.russ-page button:focus-visible{outline:3px solid #12649a;outline-offset:3px}
