@@ -8,7 +8,7 @@
   const replyInput = document.getElementById('reply-input');
   const backButton = document.getElementById('conversation-back');
   const hearingList = document.getElementById('hearing-list');
-  const exploreList = document.getElementById('explore-list');
+  const exploreList = document.getElementById('unknown-list');
 
   if (!room || !conversation || !chat) return;
 
