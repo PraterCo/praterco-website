@@ -1,56 +1,37 @@
 (() => {
-  const slides = [...document.querySelectorAll('.hero-slide')];
-  const dots = [...document.querySelectorAll('.slider-dot')];
-  const label = document.querySelector('.slider-label');
   const hero = document.querySelector('.hero-slider');
+  const slides = hero?.querySelectorAll('.hero-slide');
+  const control = hero?.querySelector('.slider-control');
 
-  if (!slides.length || !dots.length || !label || !hero) return;
+  if (!slides || slides.length < 2 || !control) return;
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
+  let paused = false;
   let timer;
 
-  function show(index) {
-    current = (index + slides.length) % slides.length;
-
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('is-active', i === current);
-    });
-
-    dots.forEach((dot, i) => {
-      const active = i === current;
-      dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-
-    label.textContent = slides[current].dataset.area;
+  function showNext() {
+    slides[current].classList.remove('is-active');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('is-active');
   }
 
-  function restart() {
+  function updateRotation() {
     clearInterval(timer);
-    timer = setInterval(() => show(current + 1), 8000);
+    control.hidden = reducedMotion.matches;
+    control.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
+
+    if (!paused && !reducedMotion.matches && !document.hidden) {
+      timer = setInterval(showNext, 8000);
+    }
   }
 
-  document.querySelector('.slider-prev')?.addEventListener('click', () => {
-    show(current - 1);
-    restart();
+  control.addEventListener('click', () => {
+    paused = !paused;
+    updateRotation();
   });
 
-  document.querySelector('.slider-next')?.addEventListener('click', () => {
-    show(current + 1);
-    restart();
-  });
-
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => {
-      show(i);
-      restart();
-    });
-  });
-
-  hero.addEventListener('mouseenter', () => clearInterval(timer));
-  hero.addEventListener('mouseleave', restart);
-  hero.addEventListener('focusin', () => clearInterval(timer));
-  hero.addEventListener('focusout', restart);
-
-  restart();
+  reducedMotion.addEventListener('change', updateRotation);
+  document.addEventListener('visibilitychange', updateRotation);
+  updateRotation();
 })();
