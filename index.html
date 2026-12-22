@@ -12,8 +12,8 @@
 <meta property="og:image:alt" content="Sacramento skyline and Tower Bridge at twilight">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="assets/sacramento-twilight.jpg">
-<link rel="stylesheet" href="styles.css?v=buttons">
-<script defer src="js/hero-slider.js"></script>
+<link rel="stylesheet" href="styles.css?v=slideshow">
+<script defer src="js/hero-slider.js?v=slideshow"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"RA Prater Co.","url":"https://www.praterco.com","telephone":"+1-916-213-8844","email":"russ@praterco.com","address":{"@type":"PostalAddress","streetAddress":"2365 Iron Point Rd Ste 200","addressLocality":"Folsom","addressRegion":"CA","postalCode":"95630-8713","addressCountry":"US"},"areaServed":["Sacramento","Carmichael","Arden-Arcade","Fair Oaks"],"founder":"Russell Prater"}</script>
 </head><body class="home-page">
 <div class="compliance">Russell Prater, REALTOR® · CA DRE #02012559 · RE/MAX Gold · Broker CA DRE #01215931 · Each office independently owned and operated.</div>
@@ -35,10 +35,10 @@
 
 <main>
 <section class="hero hero-slider" aria-label="Greater Sacramento service areas">
-  <div class="hero-slide is-active" data-area="Sacramento" style="background-image:url('assets/sacramento-twilight.jpg')"></div>
-  <div class="hero-slide" data-area="Arden-Arcade" style="background-image:url('assets/arden-arcade-aerial.jpg')"></div>
-  <div class="hero-slide" data-area="Carmichael" style="background-image:url('assets/carmichael-aerial.jpg')"></div>
-  <div class="hero-slide" data-area="Fair Oaks" style="background-image:url('assets/fair-oaks-aerial.jpg')"></div>
+  <div class="hero-slide is-active" aria-hidden="true" style="background-image:url('assets/sacramento-twilight.jpg')"></div>
+  <div class="hero-slide" aria-hidden="true" style="background-image:url('assets/arden-arcade-aerial.jpg')"></div>
+  <div class="hero-slide" aria-hidden="true" style="background-image:url('assets/carmichael-aerial.jpg')"></div>
+  <div class="hero-slide" aria-hidden="true" style="background-image:url('assets/fair-oaks-aerial.jpg')"></div>
   <div class="hero-overlay"></div>
   <div class="container hero-inner">
     <div class="eyebrow">Greater Sacramento Real Estate</div>
@@ -58,17 +58,7 @@
       <div><strong>Strategic Guidance</strong><span>Honest advice, even when the answer is not the easiest one.</span></div>
       <div><strong>Residential & Commercial</strong><span>Experience helping families, investors, and business owners.</span></div>
     </div>
-    <div class="slider-ui" aria-label="Choose hero image">
-      <button class="slider-arrow slider-prev" type="button" aria-label="Previous image">&#8249;</button>
-      <div class="slider-dots" role="tablist" aria-label="Service area images">
-        <button class="slider-dot is-active" type="button" aria-label="Sacramento" aria-selected="true"></button>
-        <button class="slider-dot" type="button" aria-label="Arden-Arcade" aria-selected="false"></button>
-        <button class="slider-dot" type="button" aria-label="Carmichael" aria-selected="false"></button>
-        <button class="slider-dot" type="button" aria-label="Fair Oaks" aria-selected="false"></button>
-      </div>
-      <div class="slider-label" aria-live="polite">Sacramento</div>
-      <button class="slider-arrow slider-next" type="button" aria-label="Next image">&#8250;</button>
-    </div>
+    <button class="btn btn-ghost slider-control" type="button" hidden>Pause slideshow</button>
   </div>
 </section>
 
